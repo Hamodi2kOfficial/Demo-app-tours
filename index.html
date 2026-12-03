@@ -2,256 +2,724 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Wander Tours</title>
-<meta name="description" content="Demo tours booking site" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Pink Viking</title>
+<meta name="description" content="Pink Viking – Private & Small-Group Tours in Iceland. Demo app." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-  :root {
-    --bg: #ffffff;
-    --surface: #f6f7f9;
-    --card: #ffffff;
-    --text: #15181d;
-    --muted: #5b6472;
-    --border: #e4e7ec;
-    --brand: #0f766e;
-    --brand-ink: #ffffff;
-    --accent: #f59e0b;
-    --shadow: 0 1px 3px rgba(16,24,40,.08), 0 8px 24px rgba(16,24,40,.06);
+  :root{
+    --pink:#E6347A;
+    --pink-soft:#ff5c9c;
+    --pink-ink:#ffffff;
+    --ink:#15121a;
+    --muted:#7b7486;
+    --line:#efe7ee;
+    --card:#ffffff;
+    --bg:#ffffff;
+    --dark:#140a16;
+    --dark2:#1d0f24;
+    --radius:22px;
+    --nav-h:72px;
+    --ease:cubic-bezier(.22,.9,.3,1);
+    --shadow:0 8px 30px rgba(230,52,122,.14);
   }
-  :root:not([data-theme="light"]) {
-    @media (prefers-color-scheme: dark) {
-      --bg: #0e1116; --surface: #141922; --card: #171d27;
-      --text: #eef1f5; --muted: #9aa5b4; --border: #263040;
-      --brand: #2dd4bf; --brand-ink: #06221f; --accent: #fbbf24;
-      --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
-    }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--ink);background:#000;
+    overflow:hidden;
   }
-  :root[data-theme="dark"] {
-    --bg: #0e1116; --surface: #141922; --card: #171d27;
-    --text: #eef1f5; --muted: #9aa5b4; --border: #263040;
-    --brand: #2dd4bf; --brand-ink: #06221f; --accent: #fbbf24;
-    --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  h1,h2,h3,h4,.brand{font-family:Poppins,Inter,sans-serif}
+
+  /* App shell = phone viewport */
+  #app{
+    position:relative;width:100%;max-width:440px;height:100dvh;margin:0 auto;
+    background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text);
-    line-height: 1.55; -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-  a { color: inherit; }
 
-  /* Header */
-  header {
-    position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
-  .logo .dot { width: 26px; height: 26px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; color: var(--brand-ink); font-size: 15px; }
-  .nav-links { display: flex; gap: 26px; align-items: center; }
-  .nav-links a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; }
-  .nav-links a:hover { color: var(--text); }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-    background: var(--brand); color: var(--brand-ink); border: none;
-    padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
-    text-decoration: none; transition: transform .12s ease, opacity .12s ease;
-  }
-  .btn:hover { transform: translateY(-1px); opacity: .94; }
-  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-  .nav-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; color: var(--text); cursor: pointer; }
+  /* Screens */
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    opacity:0;visibility:hidden;transform:translateX(16px);
+    transition:opacity .34s var(--ease),transform .34s var(--ease),visibility .34s;}
+  .screen.active{opacity:1;visibility:visible;transform:none;z-index:2}
+  .screen.behind{transform:translateX(-10%);filter:brightness(.9)}
+  .screen::-webkit-scrollbar{width:0}
+  .pad{padding:0 20px}
+  .scroll-bottom{height:calc(var(--nav-h) + 24px)}
 
-  /* Hero */
-  .hero { padding: 72px 0 56px; }
-  .hero h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 18px; }
-  .hero p { font-size: 18px; color: var(--muted); max-width: 560px; margin: 0 0 28px; }
-  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .pill { display: inline-block; font-size: 13px; font-weight: 700; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); padding: 6px 12px; border-radius: 999px; margin-bottom: 20px; }
+  /* Buttons */
+  .btn{appearance:none;border:none;cursor:pointer;font-family:Poppins,sans-serif;
+    font-weight:600;font-size:15px;border-radius:999px;padding:14px 22px;
+    background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .14s var(--ease),box-shadow .2s,filter .2s;box-shadow:0 10px 24px rgba(230,52,122,.34)}
+  .btn:active{transform:scale(.96)}
+  .btn.block{width:100%}
+  .btn.ghost{background:transparent;color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.35)}
+  .btn.ghost.ink{color:var(--pink);border-color:var(--pink)}
+  .btn.sm{padding:10px 16px;font-size:13px}
 
-  /* Search bar */
-  .search {
-    margin-top: 36px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; box-shadow: var(--shadow); padding: 14px;
-    display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px;
-  }
-  .field { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; }
-  .field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  .field input, .field select { border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; outline: none; padding: 2px 0; }
-  .search .btn { align-self: stretch; }
+  /* ====== WELCOME ====== */
+  #welcome{background:var(--dark);color:#fff}
+  .hero-photo{position:absolute;inset:0;overflow:hidden}
+  .aurora{position:absolute;inset:-20% -10% auto -10%;height:70%;
+    background:
+      radial-gradient(60% 50% at 30% 20%, rgba(45,212,191,.55), transparent 60%),
+      radial-gradient(50% 50% at 70% 30%, rgba(167,139,250,.5), transparent 60%),
+      radial-gradient(60% 50% at 50% 10%, rgba(230,52,122,.4), transparent 60%);
+    filter:blur(26px);animation:aur 9s var(--ease) infinite alternate}
+  @keyframes aur{0%{transform:translateY(-6%) scale(1.05)}100%{transform:translateY(4%) scale(1.15)}}
+  .waterfall{position:absolute;inset:0;
+    background:linear-gradient(180deg,#1a0f22 0%,rgba(26,15,34,.2) 36%,#140a16 86%),
+    radial-gradient(120% 80% at 50% 115%, #2b1530, #140a16);}
+  .falls{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:120px;height:60%;
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,180,214,.15),transparent);
+    filter:blur(7px);border-radius:50% 50% 0 0;opacity:.6;animation:fall 3s linear infinite}
+  @keyframes fall{0%{background-position-y:0}100%{background-position-y:40px}}
+  #welcome .inner{position:relative;z-index:2;margin-top:auto;padding:28px 26px calc(34px + env(safe-area-inset-bottom));
+    text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .logo-badge{display:flex;align-items:center;gap:10px;animation:floatIn .7s var(--ease) both}
+  .logo-mark{width:44px;height:44px;border-radius:13px;background:var(--pink);display:grid;place-items:center;
+    box-shadow:0 10px 30px rgba(230,52,122,.5)}
+  .brand{font-weight:800;font-size:22px;letter-spacing:-.02em}
+  .brand b{color:var(--pink-soft)}
+  #welcome h1{font-size:30px;line-height:1.12;margin:6px 0 2px;animation:floatIn .7s .08s var(--ease) both}
+  #welcome p.sub{color:#d9cfe0;font-size:15px;margin:0 0 10px;animation:floatIn .7s .16s var(--ease) both}
+  #welcome .cta{width:100%;display:flex;flex-direction:column;gap:10px;animation:floatIn .7s .24s var(--ease) both}
+  @keyframes floatIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
-  /* Sections */
-  section { padding: 56px 0; }
-  .sec-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
-  .sec-head h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.02em; margin: 0; }
-  .sec-head p { color: var(--muted); margin: 6px 0 0; }
+  /* ====== TOP BAR ====== */
+  .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 20px 12px;background:transparent}
+  .topbar.solid{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar h2{font-size:20px;margin:0}
+  .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:transform .14s,background .2s}
+  .icon-btn:active{transform:scale(.92)}
+  .back{color:#fff;border-color:rgba(255,255,255,.3);background:rgba(0,0,0,.25);backdrop-filter:blur(6px)}
 
-  /* Cards grid */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    overflow: hidden; box-shadow: var(--shadow); transition: transform .14s ease;
-    display: flex; flex-direction: column;
-  }
-  .card:hover { transform: translateY(-4px); }
-  .card .img { height: 170px; background-size: cover; background-position: center; position: relative; }
-  .card .tag { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #1a1205; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
-  .card .body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .card h3 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
-  .card .loc { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .card .meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; }
-  .price { font-weight: 800; font-size: 18px; }
-  .price span { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .stars { color: var(--accent); font-size: 14px; font-weight: 700; }
+  /* ====== HOME ====== */
+  #home{background:var(--dark)}
+  .home-banner{position:relative;min-height:230px;padding:calc(16px + env(safe-area-inset-top)) 20px 26px;
+    color:#fff;overflow:hidden}
+  .home-banner .aurora2{position:absolute;inset:-30% -20% 20% -20%;
+    background:
+      radial-gradient(50% 60% at 25% 20%, rgba(45,212,191,.5), transparent 60%),
+      radial-gradient(50% 60% at 75% 10%, rgba(167,139,250,.45), transparent 60%),
+      radial-gradient(60% 60% at 50% 0%, rgba(230,52,122,.4), transparent 60%);
+    filter:blur(30px);animation:aur 10s var(--ease) infinite alternate}
+  .home-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start}
+  .greet{font-size:13px;color:#e8bdd3;font-weight:600}
+  .home-head h1{font-size:25px;margin:2px 0 0;line-height:1.15;max-width:240px}
+  .search{position:relative;z-index:2;margin-top:20px;display:flex;align-items:center;gap:10px;
+    background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+  .search input{border:none;outline:none;flex:1;font-size:15px;font-family:Inter;color:var(--ink)}
+  .search .s-ic{color:var(--pink)}
+  .cats{display:flex;gap:10px;overflow-x:auto;padding:18px 20px 6px;scrollbar-width:none;margin-top:-18px;position:relative;z-index:3}
+  .cats::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+  .chip .c-ic{width:58px;height:58px;border-radius:18px;background:#fff;display:grid;place-items:center;
+    border:1px solid var(--line);transition:transform .16s var(--ease),background .2s,color .2s;color:var(--pink)}
+  .chip .c-lbl{font-size:12px;font-weight:600;color:#cbbfd3}
+  .chip:active .c-ic{transform:scale(.9)}
+  .chip.on .c-ic{background:var(--pink);color:#fff;box-shadow:0 10px 22px rgba(230,52,122,.4)}
+  .chip.on .c-lbl{color:#fff}
 
-  /* How it works */
-  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
-  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-  .step .num { width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; margin-bottom: 14px; }
-  .step h3 { margin: 0 0 6px; font-size: 17px; }
-  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+  .sheet{background:var(--bg);border-radius:26px 26px 0 0;margin-top:14px;padding:22px 0 0;
+    min-height:60vh;position:relative;z-index:3}
+  .row-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px 2px}
+  .row-head h3{font-size:18px;margin:0}
+  .row-head a{color:var(--pink);font-weight:600;font-size:13px;text-decoration:none}
 
-  /* CTA band */
-  .band { background: var(--brand); color: var(--brand-ink); border-radius: 22px; padding: 48px; text-align: center; }
-  .band h2 { margin: 0 0 10px; font-size: clamp(24px,4vw,34px); }
-  .band p { margin: 0 auto 22px; max-width: 460px; opacity: .9; }
-  .band .btn { background: var(--brand-ink); color: var(--brand); }
+  /* Tour cards */
+  .tour-list{display:flex;flex-direction:column;gap:16px;padding:14px 20px 0}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 6px 20px rgba(21,18,26,.05);cursor:pointer;
+    animation:cardIn .5s var(--ease) both;transition:transform .16s var(--ease),box-shadow .2s}
+  .tcard:active{transform:scale(.985)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .tcard .ph{height:170px;position:relative;background-size:cover;background-position:center}
+  .tcard .fav{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer;border:none;
+    transition:transform .18s var(--ease)}
+  .tcard .fav:active{transform:scale(.8)}
+  .tcard .fav.on svg{fill:var(--pink);stroke:var(--pink)}
+  .tcard .fav.pop{animation:pop .4s var(--ease)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .tcard .cat-tag{position:absolute;left:12px;top:12px;background:rgba(20,10,22,.6);color:#fff;
+    font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;backdrop-filter:blur(4px)}
+  .tcard .b{padding:14px 15px 16px}
+  .tcard h4{margin:0 0 4px;font-size:16.5px;letter-spacing:-.01em}
+  .tmeta{display:flex;gap:12px;color:var(--muted);font-size:12.5px;font-weight:500;flex-wrap:wrap}
+  .tmeta span{display:inline-flex;align-items:center;gap:4px}
+  .tcard .b-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .price{font-family:Poppins;font-weight:700;color:var(--pink);font-size:17px}
+  .price small{color:var(--muted);font-weight:500;font-size:11px}
+  .rate{font-size:12.5px;font-weight:700;color:#e0a600;display:flex;gap:3px;align-items:center}
 
-  /* Footer */
-  footer { border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 14px; }
-  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  /* skeleton */
+  .skel{background:linear-gradient(90deg,#f1ecf1 25%,#f8f4f8 37%,#f1ecf1 63%);background-size:400% 100%;
+    animation:sh 1.3s ease infinite;border-radius:12px}
+  @keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
 
-  .note { font-size: 12px; color: var(--muted); text-align: center; padding: 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  /* ====== TOUR DETAIL ====== */
+  #detail{background:var(--bg)}
+  .gallery{position:relative;height:320px;overflow:hidden}
+  .slides{display:flex;height:100%;transition:transform .5s var(--ease)}
+  .slide{min-width:100%;height:100%;background-size:cover;background-position:center}
+  .g-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 18px 0;z-index:3}
+  .dots{position:absolute;bottom:18px;left:0;right:0;display:flex;gap:6px;justify-content:center;z-index:3}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
+  .dots i.on{width:20px;background:#fff;border-radius:4px}
+  .d-body{margin-top:-28px;background:var(--bg);border-radius:26px 26px 0 0;position:relative;z-index:2;
+    padding:24px 20px 0}
+  .d-body h1{font-size:23px;margin:0 0 8px;letter-spacing:-.02em}
+  .hl-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+  .hl{display:flex;align-items:center;gap:7px;background:#fdf2f7;color:var(--pink);
+    border:1px solid #fbdde9;padding:9px 13px;border-radius:14px;font-size:13px;font-weight:600}
+  .story{color:#5d5566;font-size:15px;line-height:1.6}
+  .tabs{display:flex;gap:6px;background:#f6f1f6;padding:5px;border-radius:14px;margin:20px 0 14px}
+  .tabs button{flex:1;border:none;background:transparent;padding:10px;border-radius:10px;font-family:Poppins;
+    font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;transition:all .2s var(--ease)}
+  .tabs button.on{background:#fff;color:var(--pink);box-shadow:0 4px 12px rgba(21,18,26,.08)}
+  .tabpanel{animation:fadeUp .35s var(--ease) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .step-item{display:flex;gap:14px;padding:4px 0 18px;position:relative}
+  .step-item:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:0;width:2px;background:#f3e3ec}
+  .step-dot{flex:0 0 32px;height:32px;border-radius:50%;background:#fdf2f7;color:var(--pink);
+    display:grid;place-items:center;font-weight:700;font-size:13px;z-index:1}
+  .step-item h5{margin:5px 0 3px;font-size:15px;font-family:Poppins}
+  .step-item p{margin:0;color:var(--muted);font-size:13.5px}
+  .inc{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .inc svg{color:var(--pink);flex:0 0 auto}
+  .book-bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:14px 20px calc(16px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:14px;z-index:6}
+  .book-bar .p{flex:1}
+  .book-bar .p small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+  .book-bar .p b{font-family:Poppins;font-size:20px;color:var(--pink)}
 
-  @media (max-width: 860px) {
-    .grid, .steps { grid-template-columns: 1fr 1fr; }
-    .search { grid-template-columns: 1fr 1fr; }
-    .nav-links { display: none; }
-    .nav-toggle { display: inline-block; }
-  }
-  @media (max-width: 560px) {
-    .grid, .steps { grid-template-columns: 1fr; }
-    .search { grid-template-columns: 1fr; }
-    .band { padding: 32px 20px; }
-  }
+  /* ====== GENERIC LIST SCREENS ====== */
+  .screen-pad{padding:0 20px}
+  .empty{text-align:center;padding:70px 30px;color:var(--muted);animation:fadeUp .4s var(--ease) both}
+  .empty .em-ic{width:80px;height:80px;margin:0 auto 18px;border-radius:50%;background:#fdf2f7;
+    display:grid;place-items:center;color:var(--pink)}
+  .empty h3{color:var(--ink);margin:0 0 6px;font-size:18px}
+  .empty p{margin:0;font-size:14px}
+
+  /* Booking form */
+  .field{margin-bottom:14px;animation:fadeUp .4s var(--ease) both}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 15px;font-size:15px;font-family:Inter;color:var(--ink);outline:none;background:#fff;
+    transition:border-color .2s,box-shadow .2s}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(230,52,122,.1)}
+  .step-count{display:flex;align-items:center;gap:16px}
+  .step-count button{width:44px;height:44px;border-radius:13px;border:1.5px solid var(--line);background:#fff;
+    font-size:22px;color:var(--pink);cursor:pointer;transition:transform .12s}
+  .step-count button:active{transform:scale(.9)}
+  .step-count b{font-family:Poppins;font-size:18px;min-width:30px;text-align:center}
+
+  /* Booking card (in Bookings tab) */
+  .bk{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;
+    margin-bottom:14px;animation:cardIn .4s var(--ease) both}
+  .bk .bimg{width:72px;height:72px;border-radius:13px;background-size:cover;background-position:center;flex:0 0 auto}
+  .bk h4{margin:0 0 3px;font-size:15px}
+  .bk .bmeta{color:var(--muted);font-size:12.5px}
+  .status{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+    background:#fff4d6;color:#b07d00}
+  .status.confirmed{background:#e3f9ec;color:#1a9b57}
+
+  /* Profile */
+  .prof-head{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 20px}
+  .avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--pink),#ff8ab6);
+    display:grid;place-items:center;color:#fff;font-size:30px;font-family:Poppins;font-weight:700;
+    box-shadow:var(--shadow)}
+  .prof-list{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+  .prow{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;
+    transition:padding-left .18s var(--ease)}
+  .prow:active{padding-left:10px}
+  .prow .pic{width:40px;height:40px;border-radius:12px;background:#fdf2f7;display:grid;place-items:center;color:var(--pink)}
+  .prow .ptxt{flex:1}
+  .prow .ptxt b{font-size:15px;font-weight:600;display:block}
+  .prow .ptxt small{color:var(--muted);font-size:12px}
+  .admin-note{background:#fdf2f7;border:1px solid #fbdde9;border-radius:16px;padding:14px 16px;margin:6px 0 18px;
+    font-size:13px;color:#8a3d63;display:flex;gap:10px}
+
+  /* ====== BOTTOM NAV ====== */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 94%,transparent);
+    backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;z-index:30;
+    transform:translateY(0);transition:transform .34s var(--ease)}
+  .nav.hidden{transform:translateY(120%)}
+  .nav button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:4px;cursor:pointer;color:var(--muted);font-size:10.5px;font-weight:600;
+    position:relative;transition:color .2s}
+  .nav button.on{color:var(--pink)}
+  .nav button .ni{transition:transform .22s var(--ease)}
+  .nav button.on .ni{transform:translateY(-2px)}
+  .nav button .dotm{position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:var(--pink);
+    opacity:0;transform:scale(0);transition:all .25s var(--ease)}
+  .nav button.on .dotm{opacity:1;transform:scale(1)}
+
+  /* Toast */
+  .toast{position:absolute;left:50%;bottom:calc(var(--nav-h) + 20px);transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-size:13.5px;font-weight:600;
+    z-index:60;opacity:0;pointer-events:none;transition:all .3s var(--ease);box-shadow:0 12px 30px rgba(0,0,0,.3);
+    display:flex;align-items:center;gap:8px;max-width:86%}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* Success overlay */
+  .success{position:absolute;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;padding:40px;text-align:center}
+  .success.show{display:flex;animation:fadeUp .3s var(--ease)}
+  .check{width:96px;height:96px;border-radius:50%;background:#e3f9ec;display:grid;place-items:center}
+  .check svg{width:48px;height:48px}
+  .check path{stroke:#1a9b57;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .15s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .success h2{margin:0;font-size:22px}
+  .success p{margin:0;color:var(--muted);max-width:280px}
+
+  .demo-flag{font-size:11px;color:var(--muted);text-align:center;padding:14px 20px}
+  .section-title{font-size:16px;font-family:Poppins;margin:22px 0 10px}
 </style>
 </head>
 <body>
-  <div class="note">🧪 Demo placeholder content. Real text, photos, prices and tours come later.</div>
+<div id="app">
 
-  <header>
-    <div class="wrap nav">
-      <div class="logo"><span class="dot">▲</span> Wander Tours</div>
-      <nav class="nav-links">
-        <a href="#tours">Tours</a>
-        <a href="#how">How it works</a>
-        <a href="#about">About</a>
-        <a class="btn" href="#book">Book now</a>
-      </nav>
-      <button class="nav-toggle" aria-label="menu">☰</button>
+  <!-- ============ WELCOME ============ -->
+  <section class="screen active" id="welcome">
+    <div class="hero-photo">
+      <div class="waterfall"></div>
+      <div class="aurora"></div>
+      <div class="falls"></div>
     </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <span class="pill">✨ Handpicked trips around the world</span>
-        <h1>Find your next<br>adventure.</h1>
-        <p>Browse guided tours, compare prices, and book in minutes. Small groups, local guides, zero stress.</p>
-        <div class="hero-cta">
-          <a class="btn" href="#tours">Explore tours</a>
-          <a class="btn ghost" href="#how">See how it works</a>
+    <div class="inner">
+      <div class="logo-badge">
+        <div class="logo-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 7l4 10 4-10 4 10 4-10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-
-        <form class="search" onsubmit="return false">
-          <div class="field">
-            <label>Destination</label>
-            <input type="text" placeholder="Where to?" />
-          </div>
-          <div class="field">
-            <label>Date</label>
-            <input type="date" />
-          </div>
-          <div class="field">
-            <label>Travelers</label>
-            <select><option>1 person</option><option>2 people</option><option>3+ people</option></select>
-          </div>
-          <button class="btn">🔍 Search</button>
-        </form>
+        <div class="brand">Pink <b>Viking</b></div>
       </div>
-    </section>
-
-    <section id="tours">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2>Popular tours</h2>
-            <p>The trips travelers love right now.</p>
-          </div>
-          <a class="btn ghost" href="#">View all</a>
-        </div>
-        <div class="grid" id="tourGrid"></div>
+      <h1>Private &amp; Small-Group<br>Tours in Iceland</h1>
+      <p class="sub">Waterfalls, northern lights and pink Iceland sunsets — your way.</p>
+      <div class="cta">
+        <button class="btn block" onclick="go('home')">Get Started</button>
+        <button class="btn ghost block" onclick="toast('Log in comes with the full app ✨')">Log In</button>
       </div>
-    </section>
-
-    <section id="how" style="background:var(--surface);">
-      <div class="wrap">
-        <div class="sec-head"><div><h2>How it works</h2><p>Three steps from dreaming to departing.</p></div></div>
-        <div class="steps">
-          <div class="step"><div class="num">1</div><h3>Pick a tour</h3><p>Search by destination, date, or vibe and compare your options side by side.</p></div>
-          <div class="step"><div class="num">2</div><h3>Book securely</h3><p>Reserve your spot in a few taps. Free cancellation on most trips.</p></div>
-          <div class="step"><div class="num">3</div><h3>Go explore</h3><p>Meet your local guide and enjoy. We handle the details.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="book">
-      <div class="wrap">
-        <div class="band">
-          <h2>Ready to go somewhere?</h2>
-          <p>Join thousands of travelers booking their next trip with Wander Tours.</p>
-          <a class="btn" href="#tours">Start exploring</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer id="about">
-    <div class="wrap foot">
-      <div class="logo"><span class="dot">▲</span> Wander Tours</div>
-      <div>© 2026 Wander Tours. Demo site.</div>
-      <div>Contact · Terms · Privacy</div>
     </div>
-  </footer>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" id="home">
+    <div class="home-banner">
+      <div class="aurora2"></div>
+      <div class="home-head">
+        <div>
+          <div class="greet">Hæ, traveler 👋</div>
+          <h1>Where will Iceland take you?</h1>
+        </div>
+        <button class="icon-btn back" onclick="toast('Notifications coming soon')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="search">
+        <span class="s-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <input id="searchInput" placeholder="Search tours, e.g. Golden Circle" oninput="renderTours()" />
+      </div>
+    </div>
+
+    <div class="cats" id="cats"></div>
+
+    <div class="sheet">
+      <div class="row-head"><h3>Popular Tours</h3><a onclick="go('tours')">See all</a></div>
+      <div class="tour-list" id="homeTours"></div>
+      <div class="demo-flag">🧪 Demo tours &amp; prices from the mockups — real content comes later.</div>
+      <div class="scroll-bottom"></div>
+    </div>
+  </section>
+
+  <!-- ============ TOURS LIST ============ -->
+  <section class="screen" id="tours">
+    <div class="topbar solid"><h2>All Tours</h2>
+      <button class="icon-btn" onclick="toast('Filters coming soon')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="cats" id="cats2" style="margin-top:4px"></div>
+    <div class="tour-list" id="allTours"></div>
+    <div class="scroll-bottom"></div>
+  </section>
+
+  <!-- ============ TOUR DETAIL ============ -->
+  <section class="screen" id="detail"></section>
+
+  <!-- ============ BOOKING FORM ============ -->
+  <section class="screen" id="booking">
+    <div class="topbar solid">
+      <button class="icon-btn" onclick="go('detail')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>Request to Book</h2><span style="width:40px"></span>
+    </div>
+    <div class="screen-pad" id="bookingBody"></div>
+    <div class="success" id="bkSuccess">
+      <div class="check"><svg viewBox="0 0 64 64"><path d="M16 34l12 12 20-26"/></svg></div>
+      <h2>Request sent! 🎉</h2>
+      <p id="bkSuccessText">Pink Viking will confirm your tour by email shortly.</p>
+      <button class="btn" onclick="go('bookings')">View my bookings</button>
+    </div>
+  </section>
+
+  <!-- ============ BOOKINGS ============ -->
+  <section class="screen" id="bookings">
+    <div class="topbar solid"><h2>My Bookings</h2><span style="width:40px"></span></div>
+    <div class="screen-pad" id="bookingsBody"></div>
+    <div class="scroll-bottom"></div>
+  </section>
+
+  <!-- ============ FAVORITES ============ -->
+  <section class="screen" id="favorites">
+    <div class="topbar solid"><h2>Favorites</h2><span style="width:40px"></span></div>
+    <div class="screen-pad" id="favBody"></div>
+    <div class="scroll-bottom"></div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="screen" id="profile">
+    <div class="topbar solid"><h2>Profile</h2><span style="width:40px"></span></div>
+    <div class="screen-pad">
+      <div class="prof-head">
+        <div class="avatar">PV</div>
+        <div style="text-align:center">
+          <div style="font-family:Poppins;font-weight:700;font-size:18px">Guest</div>
+          <div style="color:var(--muted);font-size:13px">Sign in with the full app</div>
+        </div>
+      </div>
+      <div class="admin-note">
+        <span>👑</span>
+        <div><b>Owner view (demo note):</b> the Pink Viking team can oversee every tour, booking and update from an admin panel in the full app.</div>
+      </div>
+      <div class="prof-list" id="profList"></div>
+      <div class="demo-flag">Accounts &amp; settings are part of the future full app, not this demo.</div>
+      <div class="scroll-bottom"></div>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="nav hidden" id="nav"></nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
 
 <script>
-  const tours = [
-    { name: "Santorini Sunset Cruise", loc: "🇬🇷 Greece", price: 89, rating: 4.9, tag: "Bestseller", c1:"#ff8a5b", c2:"#ff3d77" },
-    { name: "Kyoto Temple Walk", loc: "🇯🇵 Japan", price: 65, rating: 4.8, tag: "New", c1:"#43c6ac", c2:"#191654" },
-    { name: "Sahara Desert Camp", loc: "🇲🇦 Morocco", price: 120, rating: 4.7, tag: "", c1:"#f7971e", c2:"#ffd200" },
-    { name: "Swiss Alps Hike", loc: "🇨🇭 Switzerland", price: 95, rating: 4.9, tag: "Top rated", c1:"#2193b0", c2:"#6dd5ed" },
-    { name: "Bali Rice Terraces", loc: "🇮🇩 Indonesia", price: 55, rating: 4.6, tag: "", c1:"#11998e", c2:"#38ef7d" },
-    { name: "Rome at Night", loc: "🇮🇹 Italy", price: 70, rating: 4.8, tag: "Popular", c1:"#8e2de2", c2:"#4a00e0" },
-  ];
-  const grid = document.getElementById("tourGrid");
-  grid.innerHTML = tours.map(t => `
-    <article class="card">
-      <div class="img" style="background:linear-gradient(135deg, ${t.c1}, ${t.c2})">
-        ${t.tag ? `<span class="tag">${t.tag}</span>` : ""}
+/* ---------------- DATA ---------------- */
+const ICE = {
+  aurora:"linear-gradient(160deg,#0b3d3a,#14607a 45%,#5b2b7a 80%,#140a16)",
+  pinkSun:"linear-gradient(160deg,#ff9ec4,#ff5c9c 40%,#b5417a 75%,#3a1830)",
+  glacier:"linear-gradient(160deg,#bfe9ff,#6fb8e0 45%,#2d6f94 80%,#15324a)",
+  golden:"linear-gradient(160deg,#ffd98a,#f2a65a 45%,#b56b3a 80%,#3a2415)",
+  waterfall:"linear-gradient(160deg,#9fd8d0,#3f8f86 45%,#2b5e63 80%,#122a2c)",
+  black:"linear-gradient(160deg,#5a5a66,#2c2c38 55%,#141418)"
+};
+const TOURS = [
+  {id:"golden", name:"Golden Circle Tour", cat:"Day", dur:"~8 hours", group:"Small group", price:"19,900", rate:"4.9",
+   bg:ICE.golden, gals:[ICE.golden,ICE.waterfall,ICE.aurora],
+   story:"The classic day out: thundering Gullfoss, the erupting Geysir, and the rift where two continents meet. A gentle, awe-filled intro to Iceland.",
+   hl:["Waterfall","Geysir","Þingvellir","Hot springs"],
+   itin:[["Pickup","We collect you from your hotel in Reykjavík."],["Þingvellir","Walk between two tectonic plates."],["Geysir","Watch Strokkur erupt every few minutes."],["Gullfoss","Feel the spray of Iceland's golden waterfall."]],
+   inc:["Hotel pickup & drop-off","Local expert guide","Small group, max 16","Free Wi-Fi in vehicle"],
+   good:["Warm clothes & good shoes","Trip runs all year","Vegetarian snacks on request"]},
+  {id:"south", name:"South Coast & Glacier Lagoon", cat:"Day", dur:"~10–11 hours", group:"Max 8 people", price:"24,900", rate:"4.9",
+   bg:ICE.glacier, gals:[ICE.glacier,ICE.waterfall,ICE.pinkSun],
+   story:"Black-sand beaches, two famous waterfalls, and the surreal Jökulsárlón glacier lagoon where icebergs drift to the sea. Our most loved full day.",
+   hl:["Glacier lagoon","Black sand","Waterfalls","Diamond beach"],
+   itin:[["Pickup","Early start from Reykjavík."],["Seljalandsfoss","Walk behind the falling water."],["Reynisfjara","The famous black-sand beach."],["Jökulsárlón","Icebergs on a glacier lagoon."]],
+   inc:["Hotel pickup & drop-off","Local expert guide","Max 8 guests","Bottled water"],
+   good:["Long day — dress warm","Camera highly recommended","Light lunch stop included"]},
+  {id:"aurora", name:"Northern Lights Hunt", cat:"Private", dur:"~4 hours", group:"Private vehicle", price:"On request", rate:"4.8",
+   bg:ICE.aurora, gals:[ICE.aurora,ICE.pinkSun,ICE.black],
+   story:"A private evening chase for the aurora, away from city light. Your guide reads the forecast live and drives to the clearest skies.",
+   hl:["Private","Aurora","Hot cocoa","Photo help"],
+   itin:[["Evening pickup","We watch the forecast and pick the best time."],["Dark-sky drive","Head out of the city glow."],["Aurora watch","Warm up with cocoa while we wait."],["Return","Back to your hotel late evening."]],
+   inc:["Private vehicle & guide","Hot drinks","Photo tips for your phone","Flexible timing"],
+   good:["Weather dependent — free re-try","Warmest layers you have","Best Sept–April"]},
+  {id:"sky", name:"Sky Lagoon & Coastline", cat:"Private", dur:"~5 hours", group:"Private group", price:"On request", rate:"4.9",
+   bg:ICE.pinkSun, gals:[ICE.pinkSun,ICE.glacier,ICE.waterfall],
+   story:"Soak in a cliff-edge geothermal lagoon as the Atlantic rolls below and the sky turns pink. A relaxed private half-day.",
+   hl:["Geothermal","Ocean view","Private","Sunset"],
+   itin:[["Pickup","Private transfer from your hotel."],["Coast drive","Scenic Reykjanes coastline."],["Sky Lagoon","Infinity lagoon over the sea."],["Return","Home relaxed and warm."]],
+   inc:["Private transfer","Lagoon entry help","Towels arranged","Local guide"],
+   good:["Bring swimwear","Great for all ages","Book early in winter"]},
+  {id:"multi", name:"2-Day Ring of the South", cat:"Multi-Day", dur:"2 days, 1 night", group:"Small group", price:"On request", rate:"4.8",
+   bg:ICE.waterfall, gals:[ICE.waterfall,ICE.glacier,ICE.aurora],
+   story:"Go deeper: the full south coast at a calm pace, an overnight under the stars, and more time at every stop.",
+   hl:["Overnight","Waterfalls","Glacier","Aurora chance"],
+   itin:[["Day 1","South coast waterfalls & black beach."],["Evening","Cozy countryside stay, aurora watch."],["Day 2","Glacier lagoon & diamond beach."],["Return","Back to Reykjavík by evening."]],
+   inc:["Transport & guide","1 night accommodation","Small group","Breakfast"],
+   good:["Pack an overnight bag","Dress for all weather","Limited dates"]},
+  {id:"film", name:"Film & Production Support", cat:"Film Support", dur:"Custom", group:"By arrangement", price:"Contact us", rate:"5.0",
+   bg:ICE.black, gals:[ICE.black,ICE.glacier,ICE.aurora],
+   story:"Location scouting, permits, transport and fixer services for film and photo crews shooting in Iceland. Built around your schedule.",
+   hl:["Locations","Permits","Logistics","Fixer"],
+   itin:[["Brief","Tell us the shots and schedule."],["Scout","We find and secure locations."],["Shoot","On-set transport & support."],["Wrap","Smooth logistics end to end."]],
+   inc:["Location scouting","Permit help","Crew transport","Local knowledge"],
+   good:["Lead time recommended","Tailored quote","Contact-only booking"]},
+];
+const CATS = [
+  {k:"Day", ic:'<path d="M12 3v2m0 14v2M5 12H3m18 0h-2M6 6L4.5 4.5M18 6l1.5-1.5M6 18l-1.5 1.5M18 18l1.5 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>'},
+  {k:"Multi-Day", ic:'<rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {k:"Private", ic:'<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {k:"Film Support", ic:'<rect x="3" y="7" width="12" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M15 10l6-3v10l-6-3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+];
+const NAV = [
+  {k:"home", lbl:"Home", ic:'<path d="M3 11l9-8 9 8M5 10v10h14V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {k:"tours", lbl:"Tours", ic:'<path d="M9 6l6-3 6 3v12l-6 3-6-3-6 3V6l6-3zM9 6v12M15 3v12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {k:"bookings", lbl:"Bookings", ic:'<rect x="4" y="4" width="16" height="17" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 3v3M16 3v3M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {k:"favorites", lbl:"Favorites", ic:'<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'},
+  {k:"profile", lbl:"Profile", ic:'<circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+];
+
+/* ---------------- STATE ---------------- */
+let favs = {}; try{favs=JSON.parse(localStorage.getItem('pv_favs')||'{}')}catch(e){}
+let bookingsList = []; try{bookingsList=JSON.parse(localStorage.getItem('pv_bk')||'[]')}catch(e){}
+let activeCat = "all";
+let currentTour = null;
+let guests = 2;
+const NAV_SCREENS = ["home","tours","bookings","favorites","profile"];
+
+/* ---------------- NAV / ROUTER ---------------- */
+let current="welcome";
+function go(id){
+  const next=document.getElementById(id);
+  const prev=document.getElementById(current);
+  if(id===current){prev.scrollTop=0;return;}
+  if(prev){prev.classList.remove('active');}
+  next.classList.add('active');
+  next.scrollTop=0;
+  current=id;
+  const nav=document.getElementById('nav');
+  if(["welcome","booking","detail"].includes(id)){nav.classList.add('hidden');}
+  else{nav.classList.remove('hidden');}
+  // sync nav highlight
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===id));
+  if(id==='bookings')renderBookings();
+  if(id==='favorites')renderFavs();
+}
+
+/* ---------------- RENDER HELPERS ---------------- */
+function heartSVG(){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15121a"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke-width="2" stroke-linejoin="round"/></svg>';}
+function tourCard(t,i){
+  const on=favs[t.id]?'on':'';
+  return `<article class="tcard" style="animation-delay:${i*60}ms" onclick="openTour('${t.id}')">
+    <div class="ph" style="background-image:${t.bg}">
+      <span class="cat-tag">${t.cat}</span>
+      <button class="fav ${on}" onclick="event.stopPropagation();toggleFav('${t.id}',this)">${heartSVG()}</button>
+    </div>
+    <div class="b">
+      <h4>${t.name}</h4>
+      <div class="tmeta">
+        <span>🕒 ${t.dur}</span><span>👥 ${t.group}</span>
       </div>
-      <div class="body">
-        <div class="loc">${t.loc}</div>
-        <h3>${t.name}</h3>
-        <div class="meta">
-          <div class="price">$${t.price} <span>/ person</span></div>
-          <div class="stars">★ ${t.rating}</div>
-        </div>
+      <div class="b-foot">
+        <div class="price">${t.price==='Contact us'||t.price==='On request'?t.price:'from '+t.price+' ISK'}<br><small>${t.price.match(/[0-9]/)?'per person':''}</small></div>
+        <div class="rate">★ ${t.rate}</div>
       </div>
-    </article>`).join("");
+    </div>
+  </article>`;
+}
+function filtered(){
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  return TOURS.filter(t=>(activeCat==='all'||t.cat===activeCat)&&t.name.toLowerCase().includes(q));
+}
+function renderTours(){
+  const list=filtered();
+  const html=list.length?list.map(tourCard).join(''):'<div class="empty"><div class="em-ic">🔍</div><h3>No tours found</h3><p>Try another search or category.</p></div>';
+  const ht=document.getElementById('homeTours'); if(ht)ht.innerHTML=TOURS.slice(0,TOURS.length).filter(t=>activeCat==='all'||t.cat===activeCat).map(tourCard).join('');
+  const at=document.getElementById('allTours'); if(at)at.innerHTML=html;
+}
+function renderCats(id){
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML=CATS.map(c=>`<div class="chip ${activeCat===c.k?'on':''}" onclick="setCat('${c.k}')">
+    <div class="c-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">${c.ic}</svg></div>
+    <div class="c-lbl">${c.k}</div></div>`).join('');
+}
+function setCat(k){activeCat=(activeCat===k?'all':k);renderCats('cats');renderCats('cats2');renderTours();}
+
+/* ---------------- FAVORITES ---------------- */
+function toggleFav(id,btn){
+  favs[id]=!favs[id];
+  if(!favs[id])delete favs[id];
+  localStorage.setItem('pv_favs',JSON.stringify(favs));
+  if(btn){btn.classList.toggle('on',!!favs[id]);btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');}
+  toast(favs[id]?'Added to favorites 💗':'Removed from favorites');
+  // refresh other views' hearts
+  document.querySelectorAll(`.fav`).forEach(()=>{});
+}
+function renderFavs(){
+  const ids=Object.keys(favs);
+  const body=document.getElementById('favBody');
+  if(!ids.length){body.innerHTML='<div class="empty"><div class="em-ic">💗</div><h3>No favorites yet</h3><p>Tap the heart on any tour to save it here.</p><button class="btn" style="margin-top:16px" onclick="go(\'tours\')">Browse tours</button></div>';return;}
+  const list=TOURS.filter(t=>favs[t.id]);
+  body.innerHTML='<div class="tour-list" style="padding:16px 0 0">'+list.map(tourCard).join('')+'</div>';
+}
+
+/* ---------------- TOUR DETAIL ---------------- */
+function openTour(id){
+  currentTour=TOURS.find(t=>t.id===id);
+  const t=currentTour;
+  const d=document.getElementById('detail');
+  d.innerHTML=`
+    <div class="gallery">
+      <div class="slides" id="slides">${t.gals.map(g=>`<div class="slide" style="background-image:${g}"></div>`).join('')}</div>
+      <div class="g-top">
+        <button class="icon-btn back" onclick="go('${backFrom()}')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn back ${favs[t.id]?'on':''}" id="detailFav" onclick="toggleFav('${t.id}',null);syncDetailFav('${t.id}')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="${favs[t.id]?'fill:#E6347A;stroke:#E6347A':''}"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="dots" id="dots">${t.gals.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+    </div>
+    <div class="d-body">
+      <span class="cat-tag" style="position:static;display:inline-block;background:#fdf2f7;color:var(--pink)">${t.cat}</span>
+      <h1 style="margin-top:10px">${t.name}</h1>
+      <div class="tmeta" style="font-size:13.5px"><span>🕒 ${t.dur}</span><span>👥 ${t.group}</span><span style="color:#e0a600;font-weight:700">★ ${t.rate}</span></div>
+      <div class="hl-row">${t.hl.map(h=>`<div class="hl">✦ ${h}</div>`).join('')}</div>
+      <p class="story">${t.story}</p>
+      <div class="tabs">
+        <button class="on" onclick="setTab(0,this)">Itinerary</button>
+        <button onclick="setTab(1,this)">What's included</button>
+        <button onclick="setTab(2,this)">Good to know</button>
+      </div>
+      <div id="tabContent"></div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="book-bar">
+      <div class="p"><small>${t.price.match(/[0-9]/)?'From / person':'Price'}</small><b>${t.price.match(/[0-9]/)?t.price+' ISK':t.price}</b></div>
+      <button class="btn" onclick="openBooking()">Book Tour</button>
+    </div>`;
+  if(["home","tours","favorites"].includes(current))_back=current;
+  setTab(0,null);
+  go('detail');
+  startSlides(t.gals.length);
+}
+function syncDetailFav(id){const b=document.getElementById('detailFav');if(b){const p=b.querySelector('path');b.classList.toggle('on',!!favs[id]);p.style.cssText=favs[id]?'fill:#E6347A;stroke:#E6347A':'';}}
+let slideTimer=null,slideIdx=0;
+function startSlides(n){
+  clearInterval(slideTimer);slideIdx=0;
+  slideTimer=setInterval(()=>{
+    slideIdx=(slideIdx+1)%n;
+    const s=document.getElementById('slides');if(!s){clearInterval(slideTimer);return;}
+    s.style.transform=`translateX(-${slideIdx*100}%)`;
+    document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===slideIdx));
+  },3200);
+}
+function setTab(n,btn){
+  if(btn){document.querySelectorAll('#detail .tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+  const t=currentTour;const c=document.getElementById('tabContent');if(!c)return;
+  let html='';
+  if(n===0)html=t.itin.map((s,i)=>`<div class="step-item"><div class="step-dot">${i+1}</div><div><h5>${s[0]}</h5><p>${s[1]}</p></div></div>`).join('');
+  if(n===1)html=t.inc.map(x=>`<div class="inc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${x}</div>`).join('');
+  if(n===2)html=t.good.map(x=>`<div class="inc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${x}</div>`).join('');
+  c.innerHTML=`<div class="tabpanel">${html}</div>`;
+}
+let _back="home";
+function backFrom(){return _back;}
+
+/* ---------------- BOOKING ---------------- */
+function openBooking(){
+  const t=currentTour;guests=2;
+  document.getElementById('bkSuccess').classList.remove('show');
+  document.getElementById('bookingBody').innerHTML=`
+    <div class="bk" style="margin:18px 0 20px">
+      <div class="bimg" style="background-image:${t.bg}"></div>
+      <div><h4>${t.name}</h4><div class="bmeta">🕒 ${t.dur} · 👥 ${t.group}</div>
+      <div class="price" style="font-size:15px;margin-top:4px">${t.price.match(/[0-9]/)?'from '+t.price+' ISK':t.price}</div></div>
+    </div>
+    <div class="field"><label>Full name</label><input id="bkName" placeholder="Your name"/></div>
+    <div class="field"><label>Email</label><input id="bkEmail" type="email" placeholder="you@email.com"/></div>
+    <div class="field"><label>Preferred date</label><input id="bkDate" type="date"/></div>
+    <div class="field"><label>Guests</label>
+      <div class="step-count"><button onclick="setGuests(-1)">−</button><b id="gN">2</b><button onclick="setGuests(1)">+</button></div>
+    </div>
+    <div class="field"><label>Message (optional)</label><textarea id="bkMsg" rows="3" placeholder="Pickup spot, questions…"></textarea></div>
+    <button class="btn block" style="margin:6px 0 14px" onclick="submitBooking()">Send request</button>
+    <div class="demo-flag">Demo only — no real email is sent and no payment is taken. Booking &amp; payment come in the full app.</div>
+    <div class="scroll-bottom"></div>`;
+  _back='booking';
+  go('booking');
+}
+function setGuests(d){guests=Math.max(1,Math.min(12,guests+d));document.getElementById('gN').textContent=guests;}
+function submitBooking(){
+  const name=document.getElementById('bkName').value.trim();
+  const email=document.getElementById('bkEmail').value.trim();
+  if(!name||!email){toast('Please add your name and email');return;}
+  const t=currentTour;
+  const date=document.getElementById('bkDate').value||'Flexible';
+  bookingsList.unshift({id:t.id,name:t.name,bg:t.bg,guests,date,when:Date.now()});
+  localStorage.setItem('pv_bk',JSON.stringify(bookingsList));
+  document.getElementById('bkSuccessText').textContent=`Pink Viking will confirm "${t.name}" for ${guests} guest${guests>1?'s':''} by email shortly.`;
+  document.getElementById('bkSuccess').classList.add('show');
+}
+function renderBookings(){
+  const body=document.getElementById('bookingsBody');
+  if(!bookingsList.length){body.innerHTML='<div class="empty"><div class="em-ic">🧳</div><h3>No bookings yet</h3><p>Your tour requests will show up here.</p><button class="btn" style="margin-top:16px" onclick="go(\'tours\')">Find a tour</button></div>';return;}
+  body.innerHTML='<div style="height:14px"></div>'+bookingsList.map(b=>`
+    <div class="bk">
+      <div class="bimg" style="background-image:${b.bg}"></div>
+      <div style="flex:1"><h4>${b.name}</h4>
+        <div class="bmeta">📅 ${b.date} · 👥 ${b.guests} guest${b.guests>1?'s':''}</div>
+        <span class="status">Awaiting confirmation</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------------- PROFILE ---------------- */
+const PROF=[
+  ["🧳","My bookings","See your tour requests","bookings"],
+  ["💗","Favorites","Tours you saved","favorites"],
+  ["🌍","Language","English (demo)",""],
+  ["💬","Contact Pink Viking","Phone · WhatsApp · email",""],
+  ["ℹ️","About this demo","What's real vs coming soon",""],
+];
+function renderProfile(){
+  document.getElementById('profList').innerHTML=PROF.map(p=>`
+    <div class="prow" onclick="${p[3]?`go('${p[3]}')`:`toast('Part of the full app ✨')`}">
+      <div class="pic">${p[0]}</div>
+      <div class="ptxt"><b>${p[1]}</b><small>${p[2]}</small></div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="color:#c9bcd0"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>`).join('');
+}
+
+/* ---------------- NAV BAR ---------------- */
+function renderNav(){
+  document.getElementById('nav').innerHTML=NAV.map(n=>`
+    <button data-k="${n.k}" class="${n.k===current?'on':''}" onclick="go('${n.k}')">
+      <span class="dotm"></span>
+      <span class="ni"><svg width="24" height="24" viewBox="0 0 24 24" fill="none">${n.ic}</svg></span>
+      ${n.lbl}
+    </button>`).join('');
+}
+
+/* ---------------- TOAST ---------------- */
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');el.innerHTML=msg;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ---------------- INIT ---------------- */
+renderCats('cats');renderCats('cats2');renderTours();renderNav();renderProfile();
+// open tours from home remembers where to go back
+document.addEventListener('click',e=>{},true);
 </script>
 </body>
 </html>
