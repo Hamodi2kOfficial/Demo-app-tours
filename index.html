@@ -72,7 +72,16 @@
   .hero-photo{position:absolute;inset:0;overflow:hidden}
   .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 14s var(--ease) infinite alternate}
   @keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.12)}}
-  .hero-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,12,.1) 0%,rgba(10,6,12,.05) 38%,rgba(10,6,12,.72) 78%,rgba(10,6,12,.92) 100%)}
+  .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .hero-grad{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,6,12,.1) 0%,rgba(10,6,12,.05) 38%,rgba(10,6,12,.72) 78%,rgba(10,6,12,.94) 100%)}
+  /* live particles */
+  .particles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .particles i{position:absolute;bottom:-12px;border-radius:50%;background:rgba(255,255,255,.75);
+    box-shadow:0 0 6px rgba(255,255,255,.5);animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.9}90%{opacity:.6}100%{transform:translateY(-118vh);opacity:0}}
+  /* scroll reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
   .welcome-top{position:relative;z-index:2;display:flex;justify-content:center;
     padding:calc(46px + env(safe-area-inset-top)) 20px 0;animation:floatIn .8s var(--ease) both}
   .pv-logo{width:208px;max-width:60%;filter:drop-shadow(0 8px 22px rgba(0,0,0,.4))}
@@ -97,7 +106,7 @@
   .back{color:#fff;border-color:rgba(255,255,255,.3);background:rgba(0,0,0,.25);backdrop-filter:blur(6px)}
 
   /* ====== HOME ====== */
-  #home{background:var(--dark)}
+  #home{background:radial-gradient(135% 85% at 18% -5%, #2a1140 0%, #180a22 46%, #0e0714 100%)}
   .home-banner{position:relative;min-height:230px;padding:calc(16px + env(safe-area-inset-top)) 20px 26px;
     color:#fff;overflow:hidden}
   .home-banner .aurora2{position:absolute;inset:-30% -20% 20% -20%;
@@ -138,8 +147,8 @@
   /* Tour cards */
   .tour-list{display:flex;flex-direction:column;gap:24px;padding:16px 20px 0}
   .tcard{background:var(--card);border:none;border-radius:22px;overflow:hidden;
-    box-shadow:0 10px 30px rgba(21,18,26,.08);cursor:pointer;
-    animation:cardIn .55s var(--ease) both;transition:transform .2s var(--ease),box-shadow .25s}
+    box-shadow:0 12px 32px rgba(21,18,26,.09);cursor:pointer;
+    transition:transform .28s var(--ease),box-shadow .25s,opacity .55s var(--ease)}
   .tcard:active{transform:scale(.98)}
   @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   .tcard .ph{height:208px;position:relative;background-size:cover;background-position:center;overflow:hidden}
@@ -312,7 +321,11 @@
   <section class="screen active" id="welcome">
     <div class="hero-photo">
       <img class="hero-img" src="assets/welcome.webp" alt="Iceland" onerror="this.style.display='none'">
+      <video class="hero-vid" autoplay muted loop playsinline preload="auto" poster="assets/welcome.webp">
+        <source src="assets/hero.mp4" type="video/mp4">
+      </video>
       <div class="hero-grad"></div>
+      <div class="particles" id="wparticles"></div>
     </div>
     <div class="welcome-top">
       <img class="pv-logo" src="assets/logo.png" alt="Pink Viking" onerror="this.style.display='none'">
@@ -332,6 +345,7 @@
   <section class="screen" id="home">
     <div class="home-banner">
       <div class="aurora2"></div>
+      <div class="particles" id="hparticles"></div>
       <div class="home-brandrow">
         <img class="home-logo" src="assets/logo.png" alt="Pink Viking" onerror="this.style.display='none'">
         <button class="icon-btn back" onclick="toast('Notifications coming soon')">
@@ -625,7 +639,7 @@ function tourCard(t,i){
   const hasNum=/[0-9]/.test(t.price);
   const priceMain=hasNum?('from '+t.price):t.price;
   const priceSub=hasNum?'ISK · per person':'Private tour';
-  return `<article class="tcard" style="animation-delay:${i*70}ms" onclick="openTour('${t.id}')">
+  return `<article class="tcard reveal" style="transition-delay:${i*70}ms" onclick="openTour('${t.id}')">
     <div class="ph" style="background-image:${t.bg}">
       ${photoImg(t)}
       <div class="ph-scrim"></div>
@@ -652,6 +666,7 @@ function renderTours(){
   const html=list.length?list.map(tourCard).join(''):'<div class="empty"><div class="em-ic">🔍</div><h3>No tours found</h3><p>Try another search or category.</p></div>';
   const ht=document.getElementById('homeTours'); if(ht)ht.innerHTML=TOURS.slice(0,TOURS.length).filter(t=>activeCat==='all'||t.cat===activeCat).map(tourCard).join('');
   const at=document.getElementById('allTours'); if(at)at.innerHTML=html;
+  revealObserve();
 }
 function renderCats(id){
   const el=document.getElementById(id); if(!el)return;
@@ -677,6 +692,7 @@ function renderFavs(){
   if(!ids.length){body.innerHTML='<div class="empty"><div class="em-ic">💗</div><h3>No favorites yet</h3><p>Tap the heart on any tour to save it here.</p><button class="btn" style="margin-top:16px" onclick="go(\'tours\')">Browse tours</button></div>';return;}
   const list=TOURS.filter(t=>favs[t.id]);
   body.innerHTML='<div class="tour-list" style="padding:16px 0 0">'+list.map(tourCard).join('')+'</div>';
+  revealObserve();
 }
 
 /* ---------------- TOUR DETAIL ---------------- */
@@ -825,10 +841,34 @@ function toast(msg){
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
+/* ---------------- LIVE MOTION ---------------- */
+function makeParticles(id,n){
+  var el=document.getElementById(id); if(!el)return; var h='';
+  for(var i=0;i<n;i++){
+    var s=(Math.random()*2.4+1).toFixed(1), l=(Math.random()*100).toFixed(1),
+        d=(Math.random()*12+11).toFixed(1), dl=(Math.random()*-22).toFixed(1);
+    h+='<i style="left:'+l+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+d+'s;animation-delay:'+dl+'s"></i>';
+  }
+  el.innerHTML=h;
+}
+var _screenObs=new WeakMap();
+function obsForScreen(s){
+  if(_screenObs.has(s))return _screenObs.get(s);
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{root:s,threshold:0.08});
+  _screenObs.set(s,o);return o;
+}
+function revealObserve(){
+  var els=document.querySelectorAll('.reveal:not([data-obs])');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
+  els.forEach(function(e){e.setAttribute('data-obs','1');var s=e.closest('.screen');if(s)obsForScreen(s).observe(e);else e.classList.add('in');});
+}
+// safety: never leave content hidden
+setInterval(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(e){var r=e.getBoundingClientRect();if(r.top<window.innerHeight*0.95&&r.bottom>0)e.classList.add('in');});},700);
+
 /* ---------------- INIT ---------------- */
 renderCats('cats');renderCats('cats2');renderTours();renderNav();renderProfile();
-// open tours from home remembers where to go back
-document.addEventListener('click',e=>{},true);
+makeParticles('wparticles',16);makeParticles('hparticles',14);
+revealObserve();
 </script>
 </body>
 </html>
