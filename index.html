@@ -518,11 +518,71 @@ function go(id){
 
 /* ---------------- RENDER HELPERS ---------------- */
 function heartSVG(){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15121a"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke-width="2" stroke-linejoin="round"/></svg>';}
+const SCENE={golden:"waterfall",south:"glacier",aurora:"aurora",sky:"lagoon",multi:"mountain",film:"highlands"};
+let _svgN=0;
 function photoImg(t,lock){
-  var l=lock||t.seed;
-  var primary="https://loremflickr.com/900/620/"+t.tags+"?lock="+l;
-  var alt="https://picsum.photos/seed/pv"+t.id+l+"/900/620";
-  return '<img class="photo" loading="lazy" referrerpolicy="no-referrer" src="'+primary+'" data-alt="'+alt+'" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute(\'data-alt\');}else{this.style.display=\'none\';}" alt="'+t.name+'">';
+  var kind=SCENE[t.id]||"mountain";
+  var variant=((lock||t.seed)+0)%3;
+  return sceneSVG(kind,variant);
+}
+function sceneSVG(kind,variant){
+  var id="s"+(_svgN++);
+  var overlay = variant===1
+    ? '<rect width="900" height="620" fill="#ff78aa" opacity="0.26"/>'
+    : variant===2 ? '<rect width="900" height="620" fill="#0a1028" opacity="0.5"/>' : '';
+  var stars="";
+  function g(grad){return '<defs>'+grad+'</defs>';}
+  var body="";
+  if(kind==="aurora"){
+    for(var i=0;i<40;i++){var x=(i*137)%900,y=(i*71)%300;stars+='<circle cx="'+x+'" cy="'+y+'" r="'+(Math.random()>0.7?1.6:1)+'" fill="#fff" opacity="0.8"/>';}
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d22"/><stop offset="1" stop-color="#15224d"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'+stars
+      +'<path d="M0,160 C200,90 360,230 520,150 C680,80 820,210 900,150 L900,330 C760,300 620,360 460,320 C300,290 160,350 0,320 Z" fill="#2ee6a6" opacity="0.28"/>'
+      +'<path d="M0,210 C200,150 380,280 560,200 C720,135 840,250 900,210 L900,360 C760,330 620,380 460,350 C300,320 160,380 0,350 Z" fill="#8a6cff" opacity="0.26"/>'
+      +'<path d="M0,250 C220,200 400,320 600,250 C760,200 860,290 900,260 L900,400 C700,380 500,410 300,390 C180,380 90,400 0,390 Z" fill="#39d0d6" opacity="0.22"/>'
+      +'<path d="M0,470 L150,420 L300,480 L470,410 L640,490 L800,430 L900,480 L900,620 L0,620 Z" fill="#05070f"/>';
+  } else if(kind==="waterfall"){
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aacedd"/><stop offset="1" stop-color="#e9f3f5"/></linearGradient><linearGradient id="'+id+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe6ec"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'
+      +'<path d="M0,120 L380,60 L420,620 L0,620 Z" fill="#3f6b57"/>'
+      +'<path d="M900,110 L520,55 L470,620 L900,620 Z" fill="#345c4a"/>'
+      +'<rect x="400" y="70" width="110" height="470" rx="40" fill="url(#'+id+'w)" opacity="0.95"/>'
+      +'<ellipse cx="455" cy="545" rx="180" ry="55" fill="#dff0f2"/>'
+      +'<ellipse cx="455" cy="535" rx="120" ry="34" fill="#ffffff" opacity="0.7"/>'
+      +'<rect x="0" y="560" width="900" height="60" fill="#bcd9d8" opacity="0.6"/>';
+  } else if(kind==="glacier"){
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe2f3"/><stop offset="1" stop-color="#eaf6fb"/></linearGradient><linearGradient id="'+id+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0de"/><stop offset="1" stop-color="#4b85ad"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'
+      +'<path d="M0,250 L220,210 L430,250 L640,205 L900,250 L900,320 L0,320 Z" fill="#e8f4fb"/>'
+      +'<rect x="0" y="315" width="900" height="305" fill="url(#'+id+'w)"/>'
+      +'<polygon points="150,315 210,255 270,315" fill="#eaf6fb"/><polygon points="210,315 250,278 300,315" fill="#bcdcee"/>'
+      +'<polygon points="520,315 600,250 680,315" fill="#eaf6fb"/><polygon points="600,315 650,275 710,315" fill="#bcdcee"/>'
+      +'<polygon points="360,320 405,285 450,320" fill="#f2f9fd"/>'
+      +'<ellipse cx="450" cy="470" rx="300" ry="40" fill="#ffffff" opacity="0.12"/>';
+  } else if(kind==="lagoon"){
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb0c8"/><stop offset="0.6" stop-color="#ffd3a6"/><stop offset="1" stop-color="#ffe7c6"/></linearGradient><linearGradient id="'+id+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29ec0"/><stop offset="1" stop-color="#bf6b94"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'
+      +'<circle cx="640" cy="200" r="70" fill="#fff4e4" opacity="0.9"/>'
+      +'<rect x="0" y="360" width="900" height="260" fill="url(#'+id+'w)"/>'
+      +'<ellipse cx="300" cy="420" rx="160" ry="22" fill="#ffffff" opacity="0.35"/>'
+      +'<ellipse cx="560" cy="470" rx="200" ry="26" fill="#ffffff" opacity="0.25"/>'
+      +'<path d="M0,360 L120,330 L240,360 Z" fill="#5a3a48"/><path d="M700,360 L820,325 L900,360 Z" fill="#5a3a48"/>';
+  } else if(kind==="highlands"){
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7280"/><stop offset="1" stop-color="#c3b0ba"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'
+      +'<path d="M0,300 L260,250 L520,300 L760,255 L900,295 L900,620 L0,620 Z" fill="#3a3340"/>'
+      +'<path d="M0,380 L300,345 L600,390 L900,355 L900,620 L0,620 Z" fill="#2a232f"/>'
+      +'<path d="M430,330 C470,400 380,470 440,540 C470,575 430,600 455,620 L500,620 C470,590 520,540 480,480 C455,430 520,380 470,330 Z" fill="#cfd8e0" opacity="0.65"/>';
+  } else { /* mountain */
+    body=g('<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f0"/><stop offset="1" stop-color="#eef6fb"/></linearGradient>')
+      +'<rect width="900" height="620" fill="url(#'+id+'s)"/>'
+      +'<polygon points="-50,420 230,170 520,420" fill="#5f8498"/>'
+      +'<polygon points="150,420 420,150 700,420" fill="#4b7084"/>'
+      +'<polygon points="430,420 700,200 980,420" fill="#6a8ea0"/>'
+      +'<polygon points="200,251 230,170 262,251" fill="#ffffff"/><polygon points="392,205 420,150 450,205" fill="#ffffff"/><polygon points="672,252 700,200 730,252" fill="#ffffff"/>'
+      +'<rect x="0" y="415" width="900" height="205" fill="#3c5f54"/>';
+  }
+  return '<svg class="photo" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+body+overlay+'</svg>';
 }
 function tourCard(t,i){
   const on=favs[t.id]?'on':'';
