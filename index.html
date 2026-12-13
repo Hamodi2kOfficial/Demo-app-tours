@@ -152,6 +152,10 @@
   @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   .tcard .ph{height:208px;position:relative;background-size:cover;background-position:center;overflow:hidden}
   .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .5s var(--ease);animation:fadeImg .5s ease}
+  .photo.real{z-index:0}
+  .ph-tint{position:absolute;inset:0;z-index:1}
+  .ph-tint.warm{background:linear-gradient(180deg,rgba(255,120,60,.22),rgba(230,52,122,.28))}
+  .ph-tint.cool{background:linear-gradient(180deg,rgba(20,30,70,.3),rgba(10,16,40,.45))}
   .tcard:active .ph .photo{transform:scale(1.05)}
   @keyframes fadeImg{from{opacity:0}to{opacity:1}}
   .bimg .photo{border-radius:13px}
@@ -542,7 +546,10 @@ let _svgN=0;
 function photoImg(t,lock){
   var kind=SCENE[t.id]||"mountain";
   var variant=((lock||t.seed)+0)%3;
-  return sceneSVG(kind,variant);
+  var scene=sceneSVG(kind);
+  var img='<img class="photo real" loading="lazy" src="assets/'+t.id+'.jpg" onerror="this.remove()" alt="'+t.name+'">';
+  var ov=variant===1?'<div class="ph-tint warm"></div>':variant===2?'<div class="ph-tint cool"></div>':'';
+  return scene+img+ov;
 }
 function sceneSVG(kind,variant){
   var id="s"+(_svgN++);
