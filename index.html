@@ -141,7 +141,10 @@
     animation:cardIn .5s var(--ease) both;transition:transform .16s var(--ease),box-shadow .2s}
   .tcard:active{transform:scale(.985)}
   @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-  .tcard .ph{height:170px;position:relative;background-size:cover;background-position:center}
+  .tcard .ph{height:170px;position:relative;background-size:cover;background-position:center;overflow:hidden}
+  .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;animation:fadeImg .5s ease}
+  @keyframes fadeImg{from{opacity:0}to{opacity:1}}
+  .bimg .photo{border-radius:13px}
   .tcard .fav{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
     background:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer;border:none;
     transition:transform .18s var(--ease)}
@@ -169,7 +172,7 @@
   #detail{background:var(--bg)}
   .gallery{position:relative;height:320px;overflow:hidden}
   .slides{display:flex;height:100%;transition:transform .5s var(--ease)}
-  .slide{min-width:100%;height:100%;background-size:cover;background-position:center}
+  .slide{min-width:100%;height:100%;background-size:cover;background-position:center;position:relative;overflow:hidden}
   .g-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
     padding:calc(14px + env(safe-area-inset-top)) 18px 0;z-index:3}
   .dots{position:absolute;bottom:18px;left:0;right:0;display:flex;gap:6px;justify-content:center;z-index:3}
@@ -430,42 +433,42 @@ const ICE = {
 };
 const TOURS = [
   {id:"golden", name:"Golden Circle Tour", cat:"Day", dur:"~8 hours", group:"Small group", price:"19,900", rate:"4.9",
-   bg:ICE.golden, gals:[ICE.golden,ICE.waterfall,ICE.aurora],
+   bg:ICE.golden, tags:"iceland,waterfall", seed:11,
    story:"The classic day out: thundering Gullfoss, the erupting Geysir, and the rift where two continents meet. A gentle, awe-filled intro to Iceland.",
    hl:["Waterfall","Geysir","Þingvellir","Hot springs"],
    itin:[["Pickup","We collect you from your hotel in Reykjavík."],["Þingvellir","Walk between two tectonic plates."],["Geysir","Watch Strokkur erupt every few minutes."],["Gullfoss","Feel the spray of Iceland's golden waterfall."]],
    inc:["Hotel pickup & drop-off","Local expert guide","Small group, max 16","Free Wi-Fi in vehicle"],
    good:["Warm clothes & good shoes","Trip runs all year","Vegetarian snacks on request"]},
   {id:"south", name:"South Coast & Glacier Lagoon", cat:"Day", dur:"~10–11 hours", group:"Max 8 people", price:"24,900", rate:"4.9",
-   bg:ICE.glacier, gals:[ICE.glacier,ICE.waterfall,ICE.pinkSun],
+   bg:ICE.glacier, tags:"iceland,glacier", seed:21,
    story:"Black-sand beaches, two famous waterfalls, and the surreal Jökulsárlón glacier lagoon where icebergs drift to the sea. Our most loved full day.",
    hl:["Glacier lagoon","Black sand","Waterfalls","Diamond beach"],
    itin:[["Pickup","Early start from Reykjavík."],["Seljalandsfoss","Walk behind the falling water."],["Reynisfjara","The famous black-sand beach."],["Jökulsárlón","Icebergs on a glacier lagoon."]],
    inc:["Hotel pickup & drop-off","Local expert guide","Max 8 guests","Bottled water"],
    good:["Long day — dress warm","Camera highly recommended","Light lunch stop included"]},
   {id:"aurora", name:"Northern Lights Hunt", cat:"Private", dur:"~4 hours", group:"Private vehicle", price:"On request", rate:"4.8",
-   bg:ICE.aurora, gals:[ICE.aurora,ICE.pinkSun,ICE.black],
+   bg:ICE.aurora, tags:"iceland,aurora", seed:31,
    story:"A private evening chase for the aurora, away from city light. Your guide reads the forecast live and drives to the clearest skies.",
    hl:["Private","Aurora","Hot cocoa","Photo help"],
    itin:[["Evening pickup","We watch the forecast and pick the best time."],["Dark-sky drive","Head out of the city glow."],["Aurora watch","Warm up with cocoa while we wait."],["Return","Back to your hotel late evening."]],
    inc:["Private vehicle & guide","Hot drinks","Photo tips for your phone","Flexible timing"],
    good:["Weather dependent — free re-try","Warmest layers you have","Best Sept–April"]},
   {id:"sky", name:"Sky Lagoon & Coastline", cat:"Private", dur:"~5 hours", group:"Private group", price:"On request", rate:"4.9",
-   bg:ICE.pinkSun, gals:[ICE.pinkSun,ICE.glacier,ICE.waterfall],
+   bg:ICE.pinkSun, tags:"iceland,lagoon", seed:41,
    story:"Soak in a cliff-edge geothermal lagoon as the Atlantic rolls below and the sky turns pink. A relaxed private half-day.",
    hl:["Geothermal","Ocean view","Private","Sunset"],
    itin:[["Pickup","Private transfer from your hotel."],["Coast drive","Scenic Reykjanes coastline."],["Sky Lagoon","Infinity lagoon over the sea."],["Return","Home relaxed and warm."]],
    inc:["Private transfer","Lagoon entry help","Towels arranged","Local guide"],
    good:["Bring swimwear","Great for all ages","Book early in winter"]},
   {id:"multi", name:"2-Day Ring of the South", cat:"Multi-Day", dur:"2 days, 1 night", group:"Small group", price:"On request", rate:"4.8",
-   bg:ICE.waterfall, gals:[ICE.waterfall,ICE.glacier,ICE.aurora],
+   bg:ICE.waterfall, tags:"iceland,mountain", seed:51,
    story:"Go deeper: the full south coast at a calm pace, an overnight under the stars, and more time at every stop.",
    hl:["Overnight","Waterfalls","Glacier","Aurora chance"],
    itin:[["Day 1","South coast waterfalls & black beach."],["Evening","Cozy countryside stay, aurora watch."],["Day 2","Glacier lagoon & diamond beach."],["Return","Back to Reykjavík by evening."]],
    inc:["Transport & guide","1 night accommodation","Small group","Breakfast"],
    good:["Pack an overnight bag","Dress for all weather","Limited dates"]},
   {id:"film", name:"Film & Production Support", cat:"Film Support", dur:"Custom", group:"By arrangement", price:"Contact us", rate:"5.0",
-   bg:ICE.black, gals:[ICE.black,ICE.glacier,ICE.aurora],
+   bg:ICE.black, tags:"iceland,landscape", seed:61,
    story:"Location scouting, permits, transport and fixer services for film and photo crews shooting in Iceland. Built around your schedule.",
    hl:["Locations","Permits","Logistics","Fixer"],
    itin:[["Brief","Tell us the shots and schedule."],["Scout","We find and secure locations."],["Shoot","On-set transport & support."],["Wrap","Smooth logistics end to end."]],
@@ -515,10 +518,13 @@ function go(id){
 
 /* ---------------- RENDER HELPERS ---------------- */
 function heartSVG(){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#15121a"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke-width="2" stroke-linejoin="round"/></svg>';}
+function picURL(tags,lock,w,h){return `https://loremflickr.com/${w||900}/${h||620}/${tags}?lock=${lock}`;}
+function photoImg(t,lock){return `<img class="photo" loading="lazy" referrerpolicy="no-referrer" src="${picURL(t.tags,lock||t.seed)}" onerror="this.style.display='none'" alt="${t.name}">`;}
 function tourCard(t,i){
   const on=favs[t.id]?'on':'';
   return `<article class="tcard" style="animation-delay:${i*60}ms" onclick="openTour('${t.id}')">
     <div class="ph" style="background-image:${t.bg}">
+      ${photoImg(t)}
       <span class="cat-tag">${t.cat}</span>
       <button class="fav ${on}" onclick="event.stopPropagation();toggleFav('${t.id}',this)">${heartSVG()}</button>
     </div>
@@ -577,7 +583,7 @@ function openTour(id){
   const d=document.getElementById('detail');
   d.innerHTML=`
     <div class="gallery">
-      <div class="slides" id="slides">${t.gals.map(g=>`<div class="slide" style="background-image:${g}"></div>`).join('')}</div>
+      <div class="slides" id="slides">${[0,1,2].map(n=>`<div class="slide" style="background-image:${t.bg}">${photoImg(t,t.seed+n)}</div>`).join('')}</div>
       <div class="g-top">
         <button class="icon-btn back" onclick="go('${backFrom()}')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -586,7 +592,7 @@ function openTour(id){
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="${favs[t.id]?'fill:#E6347A;stroke:#E6347A':''}"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="dots" id="dots">${t.gals.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+      <div class="dots" id="dots">${[0,1,2].map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
     </div>
     <div class="d-body">
       <span class="cat-tag" style="position:static;display:inline-block;background:#fdf2f7;color:var(--pink)">${t.cat}</span>
@@ -609,7 +615,7 @@ function openTour(id){
   if(["home","tours","favorites"].includes(current))_back=current;
   setTab(0,null);
   go('detail');
-  startSlides(t.gals.length);
+  startSlides(3);
 }
 function syncDetailFav(id){const b=document.getElementById('detailFav');if(b){const p=b.querySelector('path');b.classList.toggle('on',!!favs[id]);p.style.cssText=favs[id]?'fill:#E6347A;stroke:#E6347A':'';}}
 let slideTimer=null,slideIdx=0;
@@ -640,7 +646,7 @@ function openBooking(){
   document.getElementById('bkSuccess').classList.remove('show');
   document.getElementById('bookingBody').innerHTML=`
     <div class="bk" style="margin:18px 0 20px">
-      <div class="bimg" style="background-image:${t.bg}"></div>
+      <div class="bimg" style="background-image:${t.bg}">${photoImg(t)}</div>
       <div><h4>${t.name}</h4><div class="bmeta">🕒 ${t.dur} · 👥 ${t.group}</div>
       <div class="price" style="font-size:15px;margin-top:4px">${t.price.match(/[0-9]/)?'from '+t.price+' ISK':t.price}</div></div>
     </div>
@@ -664,7 +670,7 @@ function submitBooking(){
   if(!name||!email){toast('Please add your name and email');return;}
   const t=currentTour;
   const date=document.getElementById('bkDate').value||'Flexible';
-  bookingsList.unshift({id:t.id,name:t.name,bg:t.bg,guests,date,when:Date.now()});
+  bookingsList.unshift({id:t.id,name:t.name,bg:t.bg,tags:t.tags,seed:t.seed,guests,date,when:Date.now()});
   localStorage.setItem('pv_bk',JSON.stringify(bookingsList));
   document.getElementById('bkSuccessText').textContent=`Pink Viking will confirm "${t.name}" for ${guests} guest${guests>1?'s':''} by email shortly.`;
   document.getElementById('bkSuccess').classList.add('show');
@@ -674,7 +680,7 @@ function renderBookings(){
   if(!bookingsList.length){body.innerHTML='<div class="empty"><div class="em-ic">🧳</div><h3>No bookings yet</h3><p>Your tour requests will show up here.</p><button class="btn" style="margin-top:16px" onclick="go(\'tours\')">Find a tour</button></div>';return;}
   body.innerHTML='<div style="height:14px"></div>'+bookingsList.map(b=>`
     <div class="bk">
-      <div class="bimg" style="background-image:${b.bg}"></div>
+      <div class="bimg" style="background-image:${b.bg}">${b.tags?photoImg(b):''}</div>
       <div style="flex:1"><h4>${b.name}</h4>
         <div class="bmeta">📅 ${b.date} · 👥 ${b.guests} guest${b.guests>1?'s':''}</div>
         <span class="status">Awaiting confirmation</span>
